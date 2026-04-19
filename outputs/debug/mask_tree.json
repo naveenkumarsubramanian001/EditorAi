@@ -1,0 +1,16 @@
+{
+  "root": "root",
+  "nodes": {
+    "root": {
+      "parent": null,
+      "children": [],
+      "bbox": [
+        0,
+        0,
+        3000,
+        4500
+      ],
+      "confidence": 1.0
+    }
+  }
+}

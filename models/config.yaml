@@ -1,0 +1,52 @@
+storage:
+  root_dir: ~/.ai_editor/models
+
+models:
+  sam:
+    repo_id: facebook/sam-vit-base
+    checkpoint_file: sam_vit_b_01ec64.pth
+    model_type: vit_b
+    version: v3
+    v3_model_name: facebook/sam2-hiera-base-plus
+  clip:
+    model_name: openai/clip-vit-large-patch14
+  lpips:
+    net: alex
+  diffusion:
+    model_name: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+    variant: fp16
+    use_safetensors: true
+  controlnet:
+    enabled: false
+    model_name: diffusers/controlnet-canny-sdxl-1.0
+    conditioning_scale: 0.7
+
+runtime:
+  prefer_mps: true
+  dev_mode: false
+  sequential_execution_for_diffusion: true
+  max_parallel_workers: 2
+
+safety:
+  input:
+    min_resolution: 512
+    max_resolution: 4096
+    corruption_threshold: 0.01
+  quality:
+    blur_threshold: 80.0
+    noise_threshold: 18.0
+    blockiness_threshold: 16.0
+    dynamic_range_threshold: 40.0
+  segmentation:
+    min_subject_area_ratio: 0.01
+    min_confidence: 0.45
+    prune_min_area_ratio: 0.005
+    top_k_objects: 5
+    small_mask_area_ratio: 0.003
+  edit_budget:
+    max_exposure_adjustment: 0.22
+    max_saturation_change: 0.25
+    max_color_shift: 0.2
+  tile:
+    tile_size: 1024
+    overlap: 64

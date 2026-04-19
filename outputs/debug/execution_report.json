@@ -1,0 +1,219 @@
+{
+  "planner_decisions": {
+    "prompt": "make it pop, brighten it, and add a vintage feel",
+    "metadata": {
+      "schema_validated": true,
+      "context_of_image": "This is a portrait photo focusing on person. It features natural lighting in a outdoor setting. The image quality factor is 0.98, with a brightness mean of 0.50 and saturation mean of 34.43.",
+      "planner": "local_llama_stub",
+      "model_name": "Llama-3.2-1B-Instruct",
+      "prompt": "make it pop, brighten it, and add a vintage feel",
+      "transcript": "{\"scene\": \"portrait photo\", \"subject\": \"person\", \"attributes\": [\"natural lighting\"], \"background\": [\"outdoor\"], \"quality_factor\": 0.9791977747636978, \"brightness_mean\": 0.5027758164124909, \"saturation_mean\": 34.4295768737793, \"summary_text\": \"This is a portrait photo focusing on person. It features natural lighting in a outdoor setting. The image quality factor is 0.98, with a brightness mean of 0.50 and saturation mean of 34.43.\"}",
+      "subject_resolution": {
+        "primary_subject": "subject_face",
+        "secondary_subjects": [],
+        "status_codes": [
+          "SINGLE_SUBJECT"
+        ],
+        "apply_all": false
+      },
+      "edit_budget": {
+        "actions": [],
+        "exposure_sum": 0.08086404895961002,
+        "saturation_sum": -0.03691529791039729,
+        "color_shift_sum": 0.02666666666666667
+      },
+      "refined_from_feedback": true,
+      "feedback": {
+        "score": 0.5300564875584344,
+        "prompt_alignment": 0.65,
+        "artifact_score": 0.570543111111111,
+        "style_score": 0.8520553314922494,
+        "accepted": false,
+        "notes": "clip_pct=0.00, sat_mean=129.72, sat_p95=167.00",
+        "saturation_clip_pct": 0.0,
+        "saturation_mean": 129.7151641845703,
+        "saturation_p95": 167.0,
+        "color_stability": 0.5211952831596136,
+        "clip_similarity": 0.65,
+        "lpips_similarity": 0.8162286281585693,
+        "histogram_stability": 0.5211952831596136,
+        "hue_shift": 60.02399444580078,
+        "perceptual_drift": 0.18377137184143066,
+        "artifact_detection_score": 0.9922488888888888
+      }
+    },
+    "stages": 5
+  },
+  "segmentation_results": {
+    "root": "root",
+    "nodes": {
+      "root": {
+        "parent": null,
+        "children": [
+          "subject_face"
+        ],
+        "bbox": [
+          0,
+          0,
+          3000,
+          4500
+        ],
+        "confidence": 1.0
+      },
+      "subject_face": {
+        "parent": "root",
+        "children": [],
+        "bbox": [
+          1090,
+          1281,
+          1657,
+          1848
+        ],
+        "confidence": 0.8447298502267754
+      }
+    }
+  },
+  "graph_structure": {
+    "stages": [
+      {
+        "mode": "serial",
+        "operations": [
+          {
+            "node": "denoise",
+            "target": "global",
+            "parameters": {
+              "strength": 0.06462705313440406
+            }
+          }
+        ]
+      },
+      {
+        "mode": "serial",
+        "operations": [
+          {
+            "node": "exposure_adjust",
+            "target": "global",
+            "parameters": {
+              "value": 0.06064803671970752
+            }
+          }
+        ]
+      },
+      {
+        "mode": "parallel",
+        "operations": [
+          {
+            "node": "face_brightness",
+            "target": "subject_face",
+            "parameters": {
+              "value": 0.0605878623135038
+            }
+          }
+        ]
+      },
+      {
+        "mode": "serial",
+        "operations": [
+          {
+            "node": "color_grade",
+            "target": "global",
+            "parameters": {
+              "style": "neutral",
+              "strength": 0.10097977052250635,
+              "style_preset": "vintage",
+              "contrast": -0.04,
+              "saturation": -0.08,
+              "grain": 0.1,
+              "warmth": 0.08,
+              "vignette": 0.06,
+              "color_shift": [
+                0.03,
+                0.0,
+                -0.05
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "mode": "serial",
+        "operations": [
+          {
+            "node": "vibrance",
+            "target": "global",
+            "parameters": {
+              "value": 0.03231352656720203
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "executed_nodes": [
+    "denoise",
+    "adjust",
+    "parallel",
+    "grade",
+    "vibrance"
+  ],
+  "skipped_nodes": [],
+  "discriminator": {
+    "score": 0.620772743725072,
+    "prompt_alignment": 0.65,
+    "artifact_score": 0.8282004310781893,
+    "style_score": 0.7992517488633479,
+    "accepted": true,
+    "notes": "clip_pct=0.00, sat_mean=62.85, sat_p95=115.00",
+    "saturation_clip_pct": 0.0003358024691358024,
+    "saturation_mean": 62.847469329833984,
+    "saturation_p95": 115.0,
+    "color_stability": 0.46709289215505123,
+    "clip_similarity": 0.65,
+    "lpips_similarity": 0.7939270734786987,
+    "histogram_stability": 0.46709289215505123,
+    "hue_shift": 39.716064453125,
+    "perceptual_drift": 0.20607292652130127,
+    "artifact_detection_score": 0.9919066666666667
+  },
+  "final_metrics": {
+    "skipped_nodes": 0.0,
+    "cache_hits": 1.0,
+    "node_ms_denoise": 3.8129159999993334,
+    "node_ms_exposure_adjust": 1141.5524169999999,
+    "node_ms_color_grade": 1217.6302920000026,
+    "node_ms_vibrance": 853.8848750000021,
+    "segmentation_mask_count": 1.0,
+    "runtime_device": "mps",
+    "diffusion_node_execution_time_ms": 0.0,
+    "model_versions": {
+      "sam_version": "v3",
+      "sam_v3_model": "facebook/sam2-hiera-base-plus",
+      "clip_model": "openai/clip-vit-large-patch14",
+      "diffusion_model": "diffusers/stable-diffusion-xl-1.0-inpainting-0.1"
+    },
+    "mps_memory_bytes": 0.0
+  },
+  "safety": {
+    "status_codes": [
+      "TILE_MODE_ENABLED",
+      "MASKS_UNCHANGED",
+      "MASK_OVERLAP_RESOLVED",
+      "SINGLE_SUBJECT"
+    ],
+    "fallback_actions": [
+      "enabled_tile_processing"
+    ],
+    "mask_confidences": {
+      "root": 1.0,
+      "subject_face": 0.8447298502267754
+    },
+    "quality_metrics": {
+      "blur_score": 81.05425607406296,
+      "noise_level": 3.3015854358673096,
+      "compression_artifacts": 2.923239231109619,
+      "dynamic_range": 137.0
+    },
+    "edge_case_triggers": [],
+    "tile_mode": true
+  }
+}

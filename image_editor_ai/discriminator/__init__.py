@@ -1,0 +1,1 @@
+"""Output quality discriminator plugins."""
