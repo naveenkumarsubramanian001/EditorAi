@@ -9,6 +9,10 @@ from pydantic import BaseModel, Field
 from image_editor_ai.core.node_graph import NodeGraphExecutor
 from image_editor_ai.discriminator.style_discriminator import StyleDiscriminator
 from image_editor_ai.enhancer.real_esrgan_enhancer import BaseEnhancer
+from image_editor_ai.perception.context_builder import StructuredContextBuilder
+from image_editor_ai.perception.image_stats import ImageStatsExtractor
+from image_editor_ai.perception.scene_graph import SceneGraphBuilder
+from image_editor_ai.perception.visual_interrogation import VisualInterrogationAgent
 from image_editor_ai.planner.planner import PlannerAgent, PlannerInput
 from image_editor_ai.planner.schema_validation import EditGraphSchemaValidator
 from image_editor_ai.planner.vision_transcript import VisionTranscriptExtractor
@@ -81,10 +85,39 @@ class EditorToolset:
 
     def __init__(self, runtime: ToolRuntime) -> None:
         self.runtime = runtime
+        self.image_stats_extractor = ImageStatsExtractor()
+        self.visual_interrogation = VisualInterrogationAgent(max_questions=6)
+        self.context_builder = StructuredContextBuilder()
+        self.scene_graph_builder = SceneGraphBuilder()
 
     def planner_tool(self, image: np.ndarray, prompt: str) -> dict[str, Any]:
         transcript = self.runtime.transcript_extractor.generate(image)
-        graph_spec = self.runtime.planner.plan(PlannerInput(prompt=prompt, transcript=transcript))
+        image_stats = self.image_stats_extractor.extract(image)
+        interrogation = self.visual_interrogation.interrogate(
+            image=image,
+            prompt=prompt,
+            transcript_summary=transcript.summary_text(),
+            image_stats=image_stats,
+        )
+        available_labels = ["global"]
+        scene_graph = self.scene_graph_builder.build(transcript.summary_text(), available_labels)
+        structured_context = self.context_builder.build(
+            transcript_summary=transcript.summary_text(),
+            interrogation=interrogation,
+            image_stats=image_stats,
+            available_labels=available_labels,
+            scene_graph=scene_graph,
+        )
+        graph_spec = self.runtime.planner.plan(
+            PlannerInput(
+                prompt=prompt,
+                transcript=transcript,
+                structured_context=structured_context,
+                image_stats=image_stats,
+                interrogation_result=interrogation,
+                available_labels=available_labels,
+            )
+        )
         payload = self.runtime.schema_validator.from_graph_spec(graph_spec)
         return PlannerToolOutput(edit_graph_spec=payload).model_dump()
 

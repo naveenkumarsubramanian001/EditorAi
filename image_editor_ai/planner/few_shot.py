@@ -59,6 +59,19 @@ FEW_SHOT_EXAMPLES = [
             ],
             "final_touchups": []
         }
+    },
+    {
+        "keywords": ["enhance", "upscale", "4k", "high quality", "hd", "sharp", "resolution"],
+        "prompt": "Enhance the image and make it 4K HD quality.",
+        "transcript": "A low quality photo of a landscape.",
+        "plan": {
+            "context_of_image": "Low quality landscape. Enhancing global resolution dynamically using real_esrgan.",
+            "global_edits": [],
+            "segment_edits": [],
+            "final_touchups": [
+                {"node_type": "real_esrgan", "target": "global", "params": {"scale": 2}}
+            ]
+        }
     }
 ]
 

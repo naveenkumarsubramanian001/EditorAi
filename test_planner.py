@@ -11,13 +11,12 @@ def test_actual_image():
         print(f"Failed to load image {image_path}: {e}")
         return
         
-    print(f"Generating native VLM transcript from {image_path}...")
-    extractor = VisionTranscriptExtractor()
-    transcript = extractor.generate(img)
-    
     prompt = "make it pop, brighten it, and add a vintage feel"
     
-    # Intentionally NOT passing available_labels so we don't dry-run filter.
+    print(f"Generating native VLM transcript from {image_path}...")
+    extractor = VisionTranscriptExtractor()
+    transcript = extractor.generate(img, user_prompt=prompt)
+    
     # The planner will assume any segment request is syntactically valid to return.
     planner_input = PlannerInput(prompt=prompt, transcript=transcript)
     
@@ -27,7 +26,7 @@ def test_actual_image():
     print(f"VLM Context: {transcript.summary_text()}")
     print(f"User Prompt: '{prompt}'\n")
     
-    agent = LocalLlamaPlannerAgent(use_llama_cpp=False)
+    agent = LocalLlamaPlannerAgent(model_name="llama3.1:latest", use_ollama=True)
     graph = agent.plan(planner_input)
     
     for i, stage in enumerate(graph.stages):

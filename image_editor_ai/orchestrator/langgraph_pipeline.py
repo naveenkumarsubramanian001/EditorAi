@@ -14,6 +14,10 @@ from image_editor_ai.debug.graph_visualizer import GraphVisualizer
 from image_editor_ai.discriminator.style_discriminator import StyleDiscriminator
 from image_editor_ai.enhancer.real_esrgan_enhancer import BaseEnhancer
 from image_editor_ai.orchestrator.langchain_tools import EditorToolset, ToolRuntime
+from image_editor_ai.perception.context_builder import StructuredContextBuilder
+from image_editor_ai.perception.image_stats import ImageStatsExtractor
+from image_editor_ai.perception.scene_graph import SceneGraphBuilder
+from image_editor_ai.perception.visual_interrogation import VisualInterrogationAgent
 from image_editor_ai.planner.planner import PlannerAgent, PlannerInput
 from image_editor_ai.planner.schema_validation import EditGraphSchemaValidator
 from image_editor_ai.planner.vision_transcript import VisionTranscriptExtractor
@@ -74,6 +78,10 @@ class LangGraphImageEditorPipeline:
         self.visualizer = GraphVisualizer()
         self.segmentation_cache = SegmentationCacheManager()
         self.pipeline_guard = PipelineGuard()
+        self.image_stats_extractor = ImageStatsExtractor()
+        self.visual_interrogation = VisualInterrogationAgent(max_questions=6)
+        self.context_builder = StructuredContextBuilder()
+        self.scene_graph_builder = SceneGraphBuilder()
         self.executor.small_mask_area_ratio = self.pipeline_guard.loader.safety_small_mask_area_ratio()
         self.toolset = EditorToolset(
             ToolRuntime(
@@ -193,7 +201,13 @@ class LangGraphImageEditorPipeline:
     def _planner_agent(self, state: PipelineState) -> PipelineState:
         start = time.perf_counter()
         transcript_obj = self.transcript_extractor.generate(state["loaded_image"])
-        graph_spec = self.planner.plan(PlannerInput(prompt=state["prompt"], transcript=transcript_obj))
+        planner_input = self._build_planner_input(
+            image=state["loaded_image"],
+            prompt=state["prompt"],
+            transcript=transcript_obj,
+            available_labels=["global"],
+        )
+        graph_spec = self.planner.plan(planner_input)
         safety_state = state.get("safety_state", PipelineGuardState())
         graph_spec, quality_report = self.pipeline_guard.apply_quality_guard(
             graph_spec=graph_spec,
@@ -368,9 +382,12 @@ class LangGraphImageEditorPipeline:
         report = state.get("quality_report", {})
         graph_spec = state.get("graph_spec")
         if graph_spec is not None:
-            planner_input = PlannerInput(
+            transcript = self.transcript_extractor.generate(state["loaded_image"])
+            planner_input = self._build_planner_input(
+                image=state["loaded_image"],
                 prompt=state["prompt"],
-                transcript=self.transcript_extractor.generate(state["loaded_image"]),
+                transcript=transcript,
+                available_labels=list(state.get("mask_tree", MaskTree()).nodes.keys()) if state.get("mask_tree") is not None else ["global"],
             )
             if hasattr(self.planner, "refine_plan"):
                 state["graph_spec"] = self.planner.refine_plan(planner_input, graph_spec, report)
@@ -442,3 +459,28 @@ class LangGraphImageEditorPipeline:
     def _label_color(self, label: str) -> np.ndarray:
         val = abs(hash(label)) % 255
         return np.array([val, (val * 2) % 255, (val * 3) % 255], dtype=np.uint8)
+
+    def _build_planner_input(self, image: np.ndarray, prompt: str, transcript, available_labels: list[str]) -> PlannerInput:
+        image_stats = self.image_stats_extractor.extract(image)
+        interrogation = self.visual_interrogation.interrogate(
+            image=image,
+            prompt=prompt,
+            transcript_summary=transcript.summary_text(),
+            image_stats=image_stats,
+        )
+        scene_graph = self.scene_graph_builder.build(transcript.summary_text(), available_labels)
+        structured_context = self.context_builder.build(
+            transcript_summary=transcript.summary_text(),
+            interrogation=interrogation,
+            image_stats=image_stats,
+            available_labels=available_labels,
+            scene_graph=scene_graph,
+        )
+        return PlannerInput(
+            prompt=prompt,
+            transcript=transcript,
+            structured_context=structured_context,
+            image_stats=image_stats,
+            interrogation_result=interrogation,
+            available_labels=available_labels,
+        )
